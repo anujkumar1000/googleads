@@ -7,7 +7,7 @@ import Link from 'next/link';
 const packages = [
   {
     name: 'Starter',
-    price: '₹15,000',
+    price: '₹10,000',
     period: '/month',
     description: 'Perfect for small businesses starting with digital marketing.',
     features: [
@@ -22,7 +22,7 @@ const packages = [
   },
   {
     name: 'Growth',
-    price: '₹30,000',
+    price: '₹15,000',
     period: '/month',
     description: 'Best for growing businesses ready to scale their ads.',
     features: [
@@ -39,8 +39,8 @@ const packages = [
   },
   {
     name: 'Enterprise',
-    price: 'Custom',
-    period: '',
+    price: '20,000',
+    period: '/month',
     description: 'For established businesses with complex needs.',
     features: [
       'Everything in Growth',
