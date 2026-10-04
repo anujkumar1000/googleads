@@ -3,8 +3,9 @@
 import Hero from './components/Hero';
 import TrustMarquee from './components/TrustMarquee';
 import Services from './components/Services';
-import CaseStudies from './components/CaseStudies';
+import Pricing from './components/Pricing';
 import Stats from './components/Stats';
+import CaseStudies from './components/CaseStudies';
 import Team from './components/Team';
 import TrustBadges from './components/TrustBadges';
 import Process from './components/Process';
@@ -23,8 +24,9 @@ export default function Home() {
       <Hero />
       <TrustMarquee />
       <Services />
-      <CaseStudies />
+      <Pricing />
       <Stats />
+      <CaseStudies />
       <Team />
       <TrustBadges />
       <Process />

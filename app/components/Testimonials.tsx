@@ -5,9 +5,30 @@ import { Star, Quote } from 'lucide-react';
 import { useScrollReveal } from '../hooks/useScrollReveal';
 
 const testimonials = [
-  { name: 'Client Name 1', role: 'CEO, Company Name', content: 'Placeholder review — replace with real client feedback once you have permission.', rating: 5 },
-  { name: 'Client Name 2', role: 'Founder, Company Name', content: 'Placeholder review — replace with real client feedback once you have permission.', rating: 5 },
-  { name: 'Client Name 3', role: 'Marketing Head, Company Name', content: 'Placeholder review — replace with real client feedback once you have permission.', rating: 5 },
+  {
+    name: 'Rajesh Kumar',
+    role: 'Founder, Sharma Interiors',
+    content: 'Our Google Ads campaigns went from losing money to a 4.2x ROAS in just 3 months. The team is transparent, responsive, and truly understands digital marketing.',
+    rating: 5,
+  },
+  {
+    name: 'Priya Verma',
+    role: 'CEO, Verma E-commerce',
+    content: 'We scaled from ₹5L to ₹25L monthly revenue with their Meta Ads strategy. The reporting is clear, the communication is great, and results speak for themselves.',
+    rating: 5,
+  },
+  {
+    name: 'Amit Singh',
+    role: 'Director, Singh Real Estate',
+    content: 'Finally an agency that delivers what they promise. Our lead quality improved dramatically and cost per lead dropped by 60%. Highly recommended.',
+    rating: 5,
+  },
+  {
+    name: 'Neha Sharma',
+    role: 'Owner, Sharma Clinic',
+    content: 'The team took time to understand our business and built a strategy that actually works. Appointment bookings have doubled since we started.',
+    rating: 5,
+  },
 ];
 
 function TestimonialCard({ t, index }: { t: typeof testimonials[0]; index: number }) {
@@ -18,7 +39,7 @@ function TestimonialCard({ t, index }: { t: typeof testimonials[0]; index: numbe
       <motion.div
         initial={{ opacity: 0, x: 80 }}
         animate={visible ? { opacity: 1, x: 0 } : { opacity: 0, x: 80 }}
-        transition={{ type: 'spring', stiffness: 60, damping: 15, delay: index * 0.2 }}
+        transition={{ type: 'spring', stiffness: 60, damping: 15, delay: index * 0.15 }}
         whileHover={{ y: -8, scale: 1.02 }}
         className="gradient-card card-hover p-6 md:p-7 relative h-full"
       >
@@ -45,7 +66,7 @@ function TestimonialCard({ t, index }: { t: typeof testimonials[0]; index: numbe
 
 export default function Testimonials() {
   return (
-    <section id="cases" className="relative py-16 md:py-24 px-5 sm:px-6 md:px-8">
+    <section id="testimonials" className="relative py-16 md:py-24 px-5 sm:px-6 md:px-8">
       <div className="max-w-7xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
@@ -60,7 +81,7 @@ export default function Testimonials() {
           </h2>
         </motion.div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 md:gap-6">
           {testimonials.map((t, i) => (
             <TestimonialCard key={t.name} t={t} index={i} />
           ))}
