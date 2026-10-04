@@ -1,9 +1,8 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { Mail, Phone, MapPin, Send, Clock, MessageSquare, ShieldCheck } from 'lucide-react';
+import { Mail, Phone, MapPin, Send, Clock, MessageSquare } from 'lucide-react';
 import { useState } from 'react';
-import { GoogleReCaptchaProvider, useGoogleReCaptcha } from 'react-google-recaptcha-v3';
 
 const contactInfo = [
   { icon: Mail, label: 'Email', value: 'contact@geekstech.com', href: 'mailto:contact@geekstech.com' },
@@ -13,25 +12,35 @@ const contactInfo = [
 ];
 
 function ContactForm() {
-  const { executeRecaptcha } = useGoogleReCaptcha();
   const [form, setForm] = useState({ name: '', email: '', phone: '', service: '', message: '' });
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!executeRecaptcha) return;
-
     setLoading(true);
+    setError('');
 
     try {
-      const token = await executeRecaptcha('contact_form');
-      console.log('reCAPTCHA token:', token);
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to send');
+      }
 
       setSubmitted(true);
-      setTimeout(() => setSubmitted(false), 5000);
-    } catch (error) {
-      console.error('reCAPTCHA error:', error);
+      setForm({ name: '', email: '', phone: '', service: '', message: '' });
+      setTimeout(() => setSubmitted(false), 8000);
+    } catch (err) {
+      console.error(err);
+      setError('Failed to send message. Please try again or WhatsApp us directly.');
     } finally {
       setLoading(false);
     }
@@ -137,18 +146,11 @@ function ContactForm() {
         />
       </div>
 
-      {/* <div className="flex items-center gap-2 text-xs text-gray-500">
-        <ShieldCheck className="w-4 h-4 text-green-400" />
-        This site is protected by reCAPTCHA and the Google{' '}
-        <a href="https://policies.google.com/privacy" className="text-purple-400 hover:text-purple-300" target="_blank" rel="noopener noreferrer">
-          Privacy Policy
-        </a>{' '}
-        and{' '}
-        <a href="https://policies.google.com/terms" className="text-purple-400 hover:text-purple-300" target="_blank" rel="noopener noreferrer">
-          Terms of Service
-        </a>{' '}
-        apply.
-      </div> */}
+      {error && (
+        <div className="text-sm text-red-400 bg-red-500/10 border border-red-500/20 rounded-xl p-3">
+          {error}
+        </div>
+      )}
 
       <motion.button
         type="submit"
@@ -173,110 +175,108 @@ function ContactForm() {
 
 export default function ContactPage() {
   return (
-    <GoogleReCaptchaProvider reCaptchaKey={process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || ''}>
-      <main className="relative overflow-hidden bg-[#08080f] min-h-screen">
-        <div className="absolute inset-0 mesh-bg pointer-events-none" />
-        <div className="absolute inset-0 grid-bg pointer-events-none opacity-50" />
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] md:w-[1000px] h-[600px] md:h-[1000px] bg-gradient-to-br from-indigo-600/20 via-purple-600/15 to-pink-600/10 blur-[120px] md:blur-[180px] rounded-full pointer-events-none" />
+    <main className="relative overflow-hidden bg-[#08080f] min-h-screen">
+      <div className="absolute inset-0 mesh-bg pointer-events-none" />
+      <div className="absolute inset-0 grid-bg pointer-events-none opacity-50" />
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] md:w-[1000px] h-[600px] md:h-[1000px] bg-gradient-to-br from-indigo-600/20 via-purple-600/15 to-pink-600/10 blur-[120px] md:blur-[180px] rounded-full pointer-events-none" />
 
-        <section className="relative z-10 max-w-7xl mx-auto px-5 sm:px-6 md:px-8 pt-32 sm:pt-40 md:pt-44 pb-12 md:pb-16">
+      <section className="relative z-10 max-w-7xl mx-auto px-5 sm:px-6 md:px-8 pt-32 sm:pt-40 md:pt-44 pb-12 md:pb-16">
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8 }}
+          className="text-center max-w-3xl mx-auto"
+        >
+          <span className="inline-block text-xs sm:text-sm font-semibold text-purple-400 uppercase tracking-widest glass rounded-full px-4 py-1.5">
+            Contact Us
+          </span>
+          <h1 className="mt-6 text-4xl sm:text-5xl md:text-7xl font-bold tracking-tight leading-[1.05] text-white">
+            Let's <span className="gradient-text">talk growth</span>
+          </h1>
+          <p className="mt-6 text-base sm:text-lg md:text-xl text-gray-400 leading-relaxed">
+            Book a free 30-minute strategy call. We'll audit your current marketing and show you opportunities.
+          </p>
+        </motion.div>
+      </section>
+
+      <section className="relative z-10 max-w-7xl mx-auto px-5 sm:px-6 md:px-8 py-12 md:py-16">
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 lg:gap-12">
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0, x: -40 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: false, amount: 0.2 }}
             transition={{ duration: 0.8 }}
-            className="text-center max-w-3xl mx-auto"
+            className="lg:col-span-2 space-y-4"
           >
-            <span className="inline-block text-xs sm:text-sm font-semibold text-purple-400 uppercase tracking-widest glass rounded-full px-4 py-1.5">
-              Contact Us
-            </span>
-            <h1 className="mt-6 text-4xl sm:text-5xl md:text-7xl font-bold tracking-tight leading-[1.05] text-white">
-              Let's <span className="gradient-text">talk growth</span>
-            </h1>
-            <p className="mt-6 text-base sm:text-lg md:text-xl text-gray-400 leading-relaxed">
-              Book a free 30-minute strategy call. We'll audit your current marketing and show you opportunities.
-            </p>
-          </motion.div>
-        </section>
+            <h2 className="text-2xl md:text-3xl font-bold text-white mb-6">
+              Get in <span className="gradient-text">touch</span>
+            </h2>
 
-        <section className="relative z-10 max-w-7xl mx-auto px-5 sm:px-6 md:px-8 py-12 md:py-16">
-          <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 lg:gap-12">
-            <motion.div
-              initial={{ opacity: 0, x: -40 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: false, amount: 0.2 }}
-              transition={{ duration: 0.8 }}
-              className="lg:col-span-2 space-y-4"
-            >
-              <h2 className="text-2xl md:text-3xl font-bold text-white mb-6">
-                Get in <span className="gradient-text">touch</span>
-              </h2>
-
-              {contactInfo.map((info) => {
-                const Icon = info.icon;
-                const content = (
-                  <motion.div
-                    whileHover={{ x: 4 }}
-                    className="gradient-card p-5 flex items-start gap-4"
-                  >
-                    <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-purple-500/30 shrink-0">
-                      <Icon className="w-5 h-5 text-white" />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="text-xs text-gray-500 uppercase tracking-wider mb-1">
-                        {info.label}
-                      </div>
-                      <div className="text-sm md:text-base font-semibold text-white break-words">
-                        {info.value}
-                      </div>
-                    </div>
-                  </motion.div>
-                );
-
-                return info.href ? (
-                  <a key={info.label} href={info.href} className="block">
-                    {content}
-                  </a>
-                ) : (
-                  <div key={info.label}>{content}</div>
-                );
-              })}
-
-              <div className="gradient-card p-5 border-l-2 border-purple-500">
-                <div className="flex items-start gap-3">
-                  <MessageSquare className="w-5 h-5 text-purple-400 shrink-0 mt-0.5" />
-                  <div>
-                    <div className="text-sm font-semibold text-white mb-1">
-                      Response Time
-                    </div>
-                    <p className="text-xs text-gray-400 leading-relaxed">
-                      We reply within 24 hours on business days. For urgent matters, call us directly.
-                    </p>
+            {contactInfo.map((info) => {
+              const Icon = info.icon;
+              const content = (
+                <motion.div
+                  whileHover={{ x: 4 }}
+                  className="gradient-card p-5 flex items-start gap-4"
+                >
+                  <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-purple-500/30 shrink-0">
+                    <Icon className="w-5 h-5 text-white" />
                   </div>
+                  <div className="min-w-0">
+                    <div className="text-xs text-gray-500 uppercase tracking-wider mb-1">
+                      {info.label}
+                    </div>
+                    <div className="text-sm md:text-base font-semibold text-white break-words">
+                      {info.value}
+                    </div>
+                  </div>
+                </motion.div>
+              );
+
+              return info.href ? (
+                <a key={info.label} href={info.href} className="block">
+                  {content}
+                </a>
+              ) : (
+                <div key={info.label}>{content}</div>
+              );
+            })}
+
+            <div className="gradient-card p-5 border-l-2 border-purple-500">
+              <div className="flex items-start gap-3">
+                <MessageSquare className="w-5 h-5 text-purple-400 shrink-0 mt-0.5" />
+                <div>
+                  <div className="text-sm font-semibold text-white mb-1">
+                    Response Time
+                  </div>
+                  <p className="text-xs text-gray-400 leading-relaxed">
+                    We reply within 24 hours on business days.
+                  </p>
                 </div>
               </div>
-            </motion.div>
+            </div>
+          </motion.div>
 
-            <motion.div
-              initial={{ opacity: 0, x: 40 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: false, amount: 0.2 }}
-              transition={{ duration: 0.8 }}
-              className="lg:col-span-3"
-            >
-              <div className="gradient-card p-6 sm:p-8 md:p-10">
-                <h2 className="text-2xl md:text-3xl font-bold text-white mb-2">
-                  Send us a message
-                </h2>
-                <p className="text-sm text-gray-400 mb-8">
-                  Fill out the form and we'll get back to you shortly.
-                </p>
+          <motion.div
+            initial={{ opacity: 0, x: 40 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: false, amount: 0.2 }}
+            transition={{ duration: 0.8 }}
+            className="lg:col-span-3"
+          >
+            <div className="gradient-card p-6 sm:p-8 md:p-10">
+              <h2 className="text-2xl md:text-3xl font-bold text-white mb-2">
+                Send us a message
+              </h2>
+              <p className="text-sm text-gray-400 mb-8">
+                Fill out the form and we'll get back to you shortly.
+              </p>
 
-                <ContactForm />
-              </div>
-            </motion.div>
-          </div>
-        </section>
-      </main>
-    </GoogleReCaptchaProvider>
+              <ContactForm />
+            </div>
+          </motion.div>
+        </div>
+      </section>
+    </main>
   );
 }
