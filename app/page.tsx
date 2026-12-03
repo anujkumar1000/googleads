@@ -11,6 +11,7 @@ import TrustBadges from './components/TrustBadges';
 import Process from './components/Process';
 import Testimonials from './components/Testimonials';
 import CTA from './components/CTA';
+// import YourPlan from './components/YourPlan';
 
 export default function Home() {
   return (
@@ -22,6 +23,7 @@ export default function Home() {
       <div className="absolute bottom-[10%] right-[-25%] md:right-[-15%] w-[300px] md:w-[500px] h-[300px] md:h-[500px] bg-gradient-to-br from-pink-600/20 to-purple-600/10 blur-[100px] md:blur-[160px] rounded-full pointer-events-none" />
 
       <Hero />
+      {/* <YourPlan />  */}
       <TrustMarquee />
       <Services />
       <Pricing />

@@ -1,13 +1,14 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { Check, ArrowRight, Sparkles } from 'lucide-react';
-import Link from 'next/link';
+import { Check, Sparkles, Loader2 } from 'lucide-react';
+import { useState, useEffect } from 'react';
 
 const packages = [
   {
     name: 'Starter',
-    price: '₹10,000',
+    price: 10000,
+    displayPrice: '₹10,000',
     period: '/month',
     description: 'Perfect for small businesses starting with digital marketing.',
     features: [
@@ -22,7 +23,8 @@ const packages = [
   },
   {
     name: 'Growth',
-    price: '₹15,000',
+    price: 15000,
+    displayPrice: '₹15,000',
     period: '/month',
     description: 'Best for growing businesses ready to scale their ads.',
     features: [
@@ -39,7 +41,8 @@ const packages = [
   },
   {
     name: 'Enterprise',
-    price: '20,000',
+    price: 20000,
+    displayPrice: '₹20,000',
     period: '/month',
     description: 'For established businesses with complex needs.',
     features: [
@@ -72,6 +75,82 @@ const popUp = {
 };
 
 export default function Pricing() {
+  const [loadingPlan, setLoadingPlan] = useState<string | null>(null);
+  const [error, setError] = useState('');
+
+ 
+  useEffect(() => {
+    const handlePageShow = (event: PageTransitionEvent) => {
+      // If page was restored from cache (back/forward navigation)
+      if (event.persisted) {
+        setLoadingPlan(null);
+        setError('');
+      } else {
+        // Also reset on normal page show
+        setLoadingPlan(null);
+        setError('');
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      // When tab becomes visible again, reset loading
+      if (document.visibilityState === 'visible') {
+        setLoadingPlan(null);
+      }
+    };
+
+    window.addEventListener('pageshow', handlePageShow);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    return () => {
+      window.removeEventListener('pageshow', handlePageShow);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, []);
+
+  const handlePayment = async (pkg: typeof packages[0]) => {
+    setLoadingPlan(pkg.name);
+    setError('');
+
+    try {
+      const res = await fetch('/api/payu/initiate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          planName: pkg.name,
+          amount: pkg.price,
+          name: '',
+          email: '',
+          phone: '',
+        }),
+      });
+
+      const data = await res.json();
+
+      if (!data.success) throw new Error(data.error || 'Failed to initiate');
+
+      // Create hidden form and submit to PayU
+      const form = document.createElement('form');
+      form.method = 'POST';
+      form.action = data.action;
+
+      Object.entries(data.fields).forEach(([key, value]) => {
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = key;
+        input.value = String(value);
+        form.appendChild(input);
+      });
+
+      document.body.appendChild(form);
+      form.submit();
+    } catch (err) {
+      console.error(err);
+      setError('Payment failed to start. Please try again.');
+      setLoadingPlan(null);
+    }
+  };
+
   return (
     <section id="pricing" className="relative py-16 md:py-24 px-5 sm:px-6 md:px-8">
       <div className="max-w-7xl mx-auto">
@@ -92,6 +171,12 @@ export default function Pricing() {
             No hidden fees. No long-term contracts. Cancel anytime.
           </p>
         </motion.div>
+
+        {error && (
+          <div className="text-center text-red-400 text-sm mb-6 bg-red-500/10 border border-red-500/20 rounded-xl p-3 max-w-md mx-auto">
+            {error}
+          </div>
+        )}
 
         <motion.div
           variants={container}
@@ -123,7 +208,7 @@ export default function Pricing() {
 
               <div className="mb-6">
                 <span className="text-4xl md:text-5xl font-bold gradient-text">
-                  {pkg.price}
+                  {pkg.displayPrice}
                 </span>
                 <span className="text-gray-500 text-sm ml-1">{pkg.period}</span>
               </div>
@@ -137,20 +222,26 @@ export default function Pricing() {
                 ))}
               </ul>
 
-              <Link href="/contact">
-                <motion.button
-                  whileHover={{ scale: 1.03 }}
-                  whileTap={{ scale: 0.97 }}
-                  className={`w-full py-3.5 rounded-xl font-semibold flex items-center justify-center gap-2 transition-all ${
-                    pkg.popular
-                      ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-lg shadow-indigo-500/40'
-                      : 'glass text-white hover:bg-white/5'
-                  }`}
-                >
-                  Get Started
-                  <ArrowRight className="w-4 h-4" />
-                </motion.button>
-              </Link>
+              <motion.button
+                onClick={() => handlePayment(pkg)}
+                disabled={loadingPlan === pkg.name}
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.97 }}
+                className={`w-full py-3.5 rounded-xl font-semibold flex items-center justify-center gap-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
+                  pkg.popular
+                    ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-lg shadow-indigo-500/40'
+                    : 'glass text-white hover:bg-white/5'
+                }`}
+              >
+                {loadingPlan === pkg.name ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    Redirecting...
+                  </>
+                ) : (
+                  'Get Started'
+                )}
+              </motion.button>
             </motion.div>
           ))}
         </motion.div>
